@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"><span></span></div>
+    <div>
+      <h1>TOKEN LAUNCH RADAR</h1>
+      <p class="tagline">Every protocol that records no token yet, ranked by what a launch would be worth if it happened on this snapshot's numbers.</p>
+    </div>
+  </div>
+  <div class="topstats" id="topstats"></div>
+</header>
+
+<section class="model-card">
+  <h2>How the number is made</h2>
+  <p>
+    The snapshot holds 758 protocols; 416 already have a token, and the 128 of those reporting both a market cap and a TVL
+    are the calibration set. For each of them the market's own verdict is the ratio <em>market cap / TVL</em>. Ratios are
+    winsorised to the calibration set's 5th–95th percentile band, grouped by category, and each category's 25th percentile,
+    median and 75th percentile are shrunk toward the global quartiles with weight n/(n+8) — a category with two members
+    borrows most of its answer from the whole market; one with fifteen mostly speaks for itself.
+  </p>
+  <p class="formula">
+    implied value = TVL &times; category median multiple &times; growth factor &times; maturity factor
+  </p>
+  <p>
+    The growth factor follows the protocol's 7-day TVL change (clamped to −50%…+100%, scaled by 0.8, so a hot week can add
+    up to +80% and a bad one can take away 40%). The maturity factor rises from 0.85 to 1.15 over five years of DefiLlama
+    tracking with no token: the longer a protocol has run without launching, the more a launch is worth when it comes.
+    The pale band beside each value is the same formula at the category's 25th and 75th percentile multiples — the honest
+    spread of what comparable launches were actually worth. No protocol name is special-cased anywhere in the model;
+    protocols whose token already trades are kept apart on the Live Tokens view and are never ranked.
+  </p>
+</section>
+
+<nav class="controls" aria-label="Board controls">
+  <div class="viewswitch" role="tablist">
+    <button id="view-board" class="switch active" type="button">Pre-token board</button>
+    <button id="view-live" class="switch" type="button">Live tokens</button>
+  </div>
+  <label class="ctl grow">Search
+    <input id="q" type="search" placeholder="Protocol name or slug…" autocomplete="off">
+  </label>
+  <label class="ctl">Category
+    <select id="cat"></select>
+  </label>
+  <label class="ctl">Chain
+    <select id="chain"></select>
+  </label>
+  <label class="ctl">Sort
+    <select id="sort">
+      <option value="implied">Implied value</option>
+      <option value="tvl">TVL</option>
+      <option value="growth">7d growth</option>
+      <option value="age">Age (oldest)</option>
+      <option value="multiple">Category multiple</option>
+    </select>
+  </label>
+  <label class="ctl check">
+    <input id="watch" type="checkbox"> Watchlist only
+  </label>
+</nav>
+
+<div class="strip" id="strip"></div>
+
+<main>
+  <table class="board" id="board">
+    <thead id="board-head"></thead>
+    <tbody id="board-body"></tbody>
+  </table>
+  <p class="empty" id="empty" hidden>No protocol matches the current filters. Loosen the search or clear a filter.</p>
+</main>
+
+<aside class="drawer" id="drawer" hidden aria-label="Protocol detail">
+  <button class="drawer-close" id="drawer-close" type="button" aria-label="Close detail">×</button>
+  <div id="drawer-body"></div>
+</aside>
+
+<footer class="foot">
+  <p>
+    Data: one sealed snapshot of DefiLlama's public protocol list (api.llama.fi/protocols), fetched once and never updated;
+    the board's <span id="asof"></span> reading is all it claims. Implied values are this radar's own model output, not a
+    prediction that any protocol will issue a token. Farm plans are sized for one wallet working part-time; costs are
+    planning figures in USD, not quotes.
+  </p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
